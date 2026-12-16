@@ -60,7 +60,7 @@ def seed_db():
         if has_users:
             return
 
-        # pbkdf2:sha256 is set explicitly because the local Python 3.9 lacks hashlib.scrypt.
+        # pbkdf2:sha256 used for portability — scrypt is unavailable on some Python builds.
         cursor = conn.execute(
             """
             INSERT INTO users (name, email, password_hash)

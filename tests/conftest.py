@@ -15,3 +15,20 @@ def tmp_db(tmp_path, monkeypatch):
 
     monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "test.db"))
     return db
+
+
+@pytest.fixture
+def app(tmp_db):
+    """Flask app whose import-time init/seed runs against the temporary DB."""
+    import importlib
+
+    import app as app_module
+
+    app_module = importlib.reload(app_module)
+    app_module.app.config.update(TESTING=True)
+    return app_module.app
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()

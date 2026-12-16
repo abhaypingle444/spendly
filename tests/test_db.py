@@ -1,3 +1,4 @@
+import os
 import re
 import sqlite3
 from datetime import date
@@ -160,16 +161,78 @@ def test_created_at_default_is_timestamp(tmp_db):
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", value)
 
 
-def test_app_startup_creates_and_seeds_database(tmp_path, monkeypatch):
-    import importlib
+def _columns(db, table):
+    conn = db.get_db()
+    try:
+        rows = conn.execute("SELECT * FROM pragma_table_info(?)", (table,)).fetchall()
+        return {row["name"]: row for row in rows}
+    finally:
+        conn.close()
 
-    import database.db as db
 
-    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "startup.db"))
-    import app as app_module
+@pytest.mark.parametrize(
+    "table, expected",
+    [
+        (
+            "users",
+            {
+                "id": ("INTEGER", False),
+                "name": ("TEXT", True),
+                "email": ("TEXT", True),
+                "password_hash": ("TEXT", True),
+                "created_at": ("TEXT", True),
+            },
+        ),
+        (
+            "expenses",
+            {
+                "id": ("INTEGER", False),
+                "user_id": ("INTEGER", True),
+                "amount": ("REAL", True),
+                "category": ("TEXT", True),
+                "date": ("TEXT", True),
+                "description": ("TEXT", False),
+                "created_at": ("TEXT", True),
+            },
+        ),
+    ],
+)
+def test_schema_columns_types_and_not_null(tmp_db, table, expected):
+    tmp_db.init_db()
+    columns = _columns(tmp_db, table)
+    assert set(columns) == set(expected)
+    for name, (col_type, not_null) in expected.items():
+        assert columns[name]["type"] == col_type, name
+        if name != "id":
+            assert bool(columns[name]["notnull"]) == not_null, name
+    assert columns["id"]["pk"] == 1
 
-    app_module = importlib.reload(app_module)
-    assert {"users", "expenses"} <= _table_names(db)
-    assert _scalar(db, "SELECT COUNT(*) FROM expenses") == 8
-    response = app_module.app.test_client().get("/")
-    assert response.status_code == 200
+
+def test_seed_demo_user_details(tmp_db):
+    tmp_db.init_db()
+    tmp_db.seed_db()
+    conn = tmp_db.get_db()
+    user = conn.execute("SELECT name, email FROM users").fetchone()
+    conn.close()
+    assert user["name"] == "Demo User"
+    assert user["email"] == "demo@spendly.com"
+
+
+def test_seed_expenses_belong_to_demo_user(tmp_db):
+    tmp_db.init_db()
+    tmp_db.seed_db()
+    conn = tmp_db.get_db()
+    demo_id = conn.execute(
+        "SELECT id FROM users WHERE email = ?", ("demo@spendly.com",)
+    ).fetchone()[0]
+    owners = {row[0] for row in conn.execute("SELECT user_id FROM expenses")}
+    conn.close()
+    assert owners == {demo_id}
+
+
+def test_app_startup_creates_and_seeds_database(client, tmp_db):
+    assert os.path.exists(tmp_db.DB_PATH)
+    assert {"users", "expenses"} <= _table_names(tmp_db)
+    assert _scalar(tmp_db, "SELECT COUNT(*) FROM users") == 1
+    assert _scalar(tmp_db, "SELECT COUNT(*) FROM expenses") == 8
+    assert client.get("/").status_code == 200

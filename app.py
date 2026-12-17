@@ -1,4 +1,5 @@
 import os
+from datetime import date
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -25,7 +26,7 @@ def landing():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("register.html")
@@ -59,7 +60,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("login.html")
@@ -79,13 +80,54 @@ def login():
     session.clear()
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("landing"))
+
+
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Temporary sample data — replaced by DB queries in a later step
+    user = {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "initials": "DU",
+        "member_since": date(2026, 11, 1),
+    }
+    stats = {"total_spent": 7849.50, "transaction_count": 8, "top_category": "Bills"}
+    transactions = [
+        {"date": date(2026, 11, 22), "description": "Gift", "category": "Other", "amount": 600.00},
+        {"date": date(2026, 11, 18), "description": "Dinner with friends", "category": "Food", "amount": 320.50},
+        {"date": date(2026, 11, 14), "description": "New shoes", "category": "Shopping", "amount": 1500.00},
+        {"date": date(2026, 11, 11), "description": "Streaming subscription", "category": "Entertainment", "amount": 899.00},
+        {"date": date(2026, 11, 8), "description": "Pharmacy", "category": "Health", "amount": 380.00},
+        {"date": date(2026, 11, 5), "description": "Monthly metro pass", "category": "Transport", "amount": 1200.00},
+        {"date": date(2026, 11, 3), "description": "Groceries", "category": "Food", "amount": 450.00},
+        {"date": date(2026, 11, 1), "description": "Electricity bill", "category": "Bills", "amount": 2500.00},
+    ]
+    categories = [
+        {"name": "Bills", "amount": 2500.00, "percent": 32},
+        {"name": "Shopping", "amount": 1500.00, "percent": 19},
+        {"name": "Transport", "amount": 1200.00, "percent": 15},
+        {"name": "Entertainment", "amount": 899.00, "percent": 11},
+        {"name": "Food", "amount": 770.50, "percent": 10},
+        {"name": "Other", "amount": 600.00, "percent": 8},
+        {"name": "Health", "amount": 380.00, "percent": 5},
+    ]
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/terms")
@@ -101,11 +143,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():

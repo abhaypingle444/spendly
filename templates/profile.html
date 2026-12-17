@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<section class="profile-page">
+    <div class="profile-container">
+
+        <div class="profile-card profile-user">
+            <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+            <div class="profile-user-info">
+                <h1 class="profile-name">{{ user.name }}</h1>
+                <p class="profile-email">{{ user.email }}</p>
+                <p class="profile-since">
+                    Member since
+                    <time datetime="{{ user.member_since.isoformat() }}">{{ user.member_since.day }} {{ user.member_since.strftime('%b %Y') }}</time>
+                </p>
+            </div>
+        </div>
+
+        <section class="profile-overview" aria-labelledby="profile-overview-title">
+            <h2 id="profile-overview-title" class="profile-visually-hidden">Overview</h2>
+            <dl class="profile-stats">
+                <div class="profile-card profile-stat">
+                    <dt class="profile-stat-label">Total spent</dt>
+                    <dd class="profile-stat-value">{{ "₹{:,.2f}".format(stats.total_spent) }}</dd>
+                </div>
+                <div class="profile-card profile-stat">
+                    <dt class="profile-stat-label">Transactions</dt>
+                    <dd class="profile-stat-value">{{ stats.transaction_count }}</dd>
+                </div>
+                <div class="profile-card profile-stat">
+                    <dt class="profile-stat-label">Top category</dt>
+                    <dd class="profile-stat-value">{{ stats.top_category }}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <div class="profile-columns">
+
+            <section class="profile-card profile-transactions" aria-labelledby="profile-transactions-title">
+                <h2 id="profile-transactions-title" class="profile-section-title">Recent transactions</h2>
+                <table class="profile-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="profile-cell-amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr class="profile-row">
+                            <td class="profile-cell-date">
+                                <time datetime="{{ t.date.isoformat() }}">{{ t.date.day }} {{ t.date.strftime('%b %Y') }}</time>
+                            </td>
+                            <td class="profile-cell-desc">{{ t.description }}</td>
+                            <td class="profile-cell-cat"><span class="profile-tag">{{ t.category }}</span></td>
+                            <td class="profile-cell-amount">{{ "₹{:,.2f}".format(t.amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="profile-card profile-categories" aria-labelledby="profile-categories-title">
+                <h2 id="profile-categories-title" class="profile-section-title">Spending by category</h2>
+                <ul class="profile-cats">
+                    {% for c in categories %}
+                    <li class="profile-cat">
+                        <div class="profile-cat-head">
+                            <span class="profile-cat-name">{{ c.name }}</span>
+                            <span class="profile-cat-amount">{{ "₹{:,.2f}".format(c.amount) }}</span>
+                        </div>
+                        <div class="profile-cat-bar-row">
+                            <progress class="profile-bar" value="{{ c.percent }}" max="100"
+                                      aria-label="{{ c.name }}: {{ c.percent }}% of spending">{{ c.percent }}%</progress>
+                            <span class="profile-cat-percent">{{ c.percent }}%</span>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,310 @@
+/* ------------------------------------------------------------------ */
+/* Profile page                                                        */
+/* ------------------------------------------------------------------ */
+
+.profile-page {
+    padding: 3rem 2rem;
+}
+
+.profile-container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: grid;
+    gap: 1.5rem;
+}
+
+.profile-card {
+    background: var(--paper-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 2rem;
+    min-width: 0;
+}
+
+.profile-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* User card ---------------------------------------------------------- */
+
+.profile-user {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background: var(--accent-light);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+}
+
+.profile-user-info { min-width: 0; }
+
+.profile-name {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.profile-email {
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+}
+
+.profile-since {
+    margin-top: 0.25rem;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+}
+
+/* Stats -------------------------------------------------------------- */
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.profile-stat-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.profile-stat-value {
+    margin-top: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+/* Two-column area ---------------------------------------------------- */
+
+.profile-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.profile-section-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+}
+
+/* Transactions ------------------------------------------------------- */
+
+.profile-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.profile-table th {
+    text-align: left;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0 0.75rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.profile-table td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+}
+
+.profile-table th:first-child,
+.profile-table td:first-child { padding-left: 0; }
+
+.profile-table th:last-child,
+.profile-table td:last-child { padding-right: 0; }
+
+.profile-row:last-child td { border-bottom: 0; }
+
+.profile-cell-date {
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.profile-cell-desc {
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.profile-tag {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--paper-warm);
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+.profile-table .profile-cell-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.profile-table td.profile-cell-amount {
+    font-weight: 500;
+    color: var(--ink);
+}
+
+/* Categories --------------------------------------------------------- */
+
+.profile-cats {
+    list-style: none;
+    display: grid;
+    gap: 1.1rem;
+}
+
+.profile-cat-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.95rem;
+}
+
+.profile-cat-name {
+    color: var(--ink);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-cat-amount {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.profile-cat-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.4rem;
+}
+
+.profile-cat-percent {
+    flex-shrink: 0;
+    width: 2.75rem;
+    text-align: right;
+    font-size: 0.85rem;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-bar {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--border-soft);
+    overflow: hidden;
+}
+
+.profile-bar::-webkit-progress-bar {
+    background: var(--border-soft);
+    border-radius: 999px;
+}
+
+.profile-bar::-webkit-progress-value {
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+.profile-bar::-moz-progress-bar {
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+/* Responsive --------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .profile-stats { grid-template-columns: minmax(0, 1fr); }
+    .profile-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .profile-page { padding: 1.5rem 1rem; }
+    .profile-card { padding: 1.25rem; }
+    .profile-container,
+    .profile-stats,
+    .profile-columns { gap: 1rem; }
+
+    .profile-user { gap: 1rem; }
+    .profile-avatar { width: 3.5rem; height: 3.5rem; font-size: 1.25rem; }
+    .profile-name { font-size: 1.6rem; }
+
+    .profile-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .profile-table,
+    .profile-table tbody { display: block; }
+
+    .profile-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "desc amount"
+            "date cat";
+        column-gap: 1rem;
+        row-gap: 0.25rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border-soft);
+    }
+
+    .profile-row:last-child { border-bottom: 0; }
+
+    .profile-table td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border-bottom: 0;
+    }
+
+    .profile-table .profile-cell-desc { grid-area: desc; }
+    .profile-table .profile-cell-amount { grid-area: amount; }
+    .profile-table .profile-cell-date { grid-area: date; font-size: 0.85rem; }
+    .profile-table .profile-cell-cat { grid-area: cat; text-align: right; }
+}

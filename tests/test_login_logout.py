@@ -45,7 +45,7 @@ def test_demo_login_stores_only_id_and_name(client):
     response = client.post("/login", data=DEMO)
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
     assert _session(client) == {"user_id": 1, "user_name": "Demo User"}
 
 
@@ -138,7 +138,7 @@ def test_signed_in_user_is_redirected(client, tmp_db, method, path, data):
     response = client.open(path, method=method, data=data)
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/")
+    assert response.headers["Location"].endswith("/profile")
     assert _user_count(tmp_db) == 1
 
 

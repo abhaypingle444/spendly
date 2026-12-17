@@ -1,0 +1,142 @@
+"""Read-only query helpers for the profile page. No Flask imports."""
+
+from datetime import date, datetime
+
+from database.db import get_db
+
+
+def _make_initials(name):
+    words = name.split()
+    if not words:
+        return ""
+    if len(words) == 1:
+        return words[0][0].upper()
+    return (words[0][0] + words[-1][0]).upper()
+
+
+def get_user_by_id(user_id):
+    """Return name, email, member_since ("Month YYYY") and initials, or None."""
+    conn = get_db()
+    try:
+        row = conn.execute(
+            """
+            SELECT name, email, created_at
+            FROM users
+            WHERE id = ?
+            """,
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        return None
+
+    created = datetime.strptime(row["created_at"], "%Y-%m-%d %H:%M:%S")
+    return {
+        "name": row["name"],
+        "email": row["email"],
+        "member_since": created.strftime("%B %Y"),
+        "initials": _make_initials(row["name"]),
+    }
+
+
+# === BEGIN TRANSACTIONS ===
+def get_recent_transactions(user_id, limit=10):
+    """Return the user's most recent expenses, newest first."""
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            """
+            SELECT date, description, category, amount
+            FROM expenses
+            WHERE user_id = ?
+            ORDER BY date DESC, id DESC
+            LIMIT ?
+            """,
+            (user_id, limit),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    return [
+        {
+            "date": date.fromisoformat(row["date"]),
+            "description": row["description"] or "",
+            "category": row["category"],
+            "amount": float(row["amount"]),
+        }
+        for row in rows
+    ]
+# === END TRANSACTIONS ===
+
+
+# === BEGIN SUMMARY ===
+def get_summary_stats(user_id):
+    """Return total_spent (float), transaction_count (int) and top_category (str)."""
+    conn = get_db()
+    try:
+        totals = conn.execute(
+            """
+            SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS cnt
+            FROM expenses
+            WHERE user_id = ?
+            """,
+            (user_id,),
+        ).fetchone()
+        top = conn.execute(
+            """
+            SELECT category
+            FROM expenses
+            WHERE user_id = ?
+            GROUP BY category
+            ORDER BY SUM(amount) DESC, category ASC
+            LIMIT 1
+            """,
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    return {
+        "total_spent": float(totals["total"]),
+        "transaction_count": int(totals["cnt"]),
+        "top_category": top["category"] if top is not None else "—",
+    }
+# === END SUMMARY ===
+
+
+# === BEGIN CATEGORIES ===
+def get_category_breakdown(user_id):
+    """Return [{name, amount, pct}] per category, largest first; pcts sum to 100."""
+    conn = get_db()
+    try:
+        rows = conn.execute(
+            """
+            SELECT category AS name, SUM(amount) AS amount
+            FROM expenses
+            WHERE user_id = ?
+            GROUP BY category
+            ORDER BY SUM(amount) DESC, category ASC
+            """,
+            (user_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    if not rows:
+        return []
+
+    total = sum(row["amount"] for row in rows)
+    breakdown = [
+        {
+            "name": row["name"],
+            "amount": float(row["amount"]),
+            "pct": int(round(row["amount"] / total * 100)) if total else 0,
+        }
+        for row in rows
+    ]
+    if total:
+        breakdown[0]["pct"] += 100 - sum(c["pct"] for c in breakdown)
+    return breakdown
+# === END CATEGORIES ===

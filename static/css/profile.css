@@ -308,3 +308,10 @@
     .profile-table .profile-cell-date { grid-area: date; font-size: 0.85rem; }
     .profile-table .profile-cell-cat { grid-area: cat; text-align: right; }
 }
+
+/* Empty state when a user has no expenses yet */
+.profile-empty {
+    padding: 1rem 0;
+    color: var(--ink-muted);
+    text-align: center;
+}

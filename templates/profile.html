@@ -16,10 +16,7 @@
             <div class="profile-user-info">
                 <h1 class="profile-name">{{ user.name }}</h1>
                 <p class="profile-email">{{ user.email }}</p>
-                <p class="profile-since">
-                    Member since
-                    <time datetime="{{ user.member_since.isoformat() }}">{{ user.member_since.day }} {{ user.member_since.strftime('%b %Y') }}</time>
-                </p>
+                <p class="profile-since">Member since {{ user.member_since }}</p>
             </div>
         </div>
 
@@ -64,6 +61,10 @@
                             <td class="profile-cell-cat"><span class="profile-tag">{{ t.category }}</span></td>
                             <td class="profile-cell-amount">{{ "₹{:,.2f}".format(t.amount) }}</td>
                         </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="profile-empty">No expenses yet.</td>
+                        </tr>
                         {% endfor %}
                     </tbody>
                 </table>
@@ -79,11 +80,13 @@
                             <span class="profile-cat-amount">{{ "₹{:,.2f}".format(c.amount) }}</span>
                         </div>
                         <div class="profile-cat-bar-row">
-                            <progress class="profile-bar" value="{{ c.percent }}" max="100"
-                                      aria-label="{{ c.name }}: {{ c.percent }}% of spending">{{ c.percent }}%</progress>
-                            <span class="profile-cat-percent">{{ c.percent }}%</span>
+                            <progress class="profile-bar" value="{{ c.pct }}" max="100"
+                                      aria-label="{{ c.name }}: {{ c.pct }}% of spending">{{ c.pct }}%</progress>
+                            <span class="profile-cat-percent">{{ c.pct }}%</span>
                         </div>
                     </li>
+                    {% else %}
+                    <li class="profile-empty">No expenses yet.</li>
                     {% endfor %}
                 </ul>
             </section>

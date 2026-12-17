@@ -1,5 +1,6 @@
 import os
 import re
+from datetime import date
 from contextlib import contextmanager
 
 import pytest
@@ -114,7 +115,7 @@ def test_user_card_details(client):
     assert '<h1 class="profile-name">Demo User</h1>' in body
     assert "demo@spendly.com" in body
     assert ">DU<" in body
-    assert '<time datetime="2026-11-01">1 Nov 2026</time>' in body
+    assert f"Member since {date.today().strftime('%B %Y')}" in " ".join(body.split())
 
 
 def test_stat_cards(client):
@@ -171,9 +172,9 @@ def test_sample_figures_agree(app, client):
     assert sum(t["amount"] for t in transactions) == pytest.approx(total)
     assert sum(c["amount"] for c in categories) == pytest.approx(total)
     assert len(transactions) == stats["transaction_count"]
-    assert sum(c["percent"] for c in categories) == 100
+    assert sum(c["pct"] for c in categories) == 100
     for c in categories:
-        assert c["percent"] == round(c["amount"] / total * 100)
+        assert c["pct"] == round(c["amount"] / total * 100)
     assert stats["top_category"] == categories[0]["name"]
 
     dates = [t["date"] for t in transactions]

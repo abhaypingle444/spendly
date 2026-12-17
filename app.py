@@ -1,10 +1,15 @@
 import os
-from datetime import date
 
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
+)
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-only-insecure-secret-key")
@@ -94,33 +99,24 @@ def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    # Temporary sample data — replaced by DB queries in a later step
-    user = {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": date(2026, 11, 1),
-    }
-    stats = {"total_spent": 7849.50, "transaction_count": 8, "top_category": "Bills"}
-    transactions = [
-        {"date": date(2026, 11, 22), "description": "Gift", "category": "Other", "amount": 600.00},
-        {"date": date(2026, 11, 18), "description": "Dinner with friends", "category": "Food", "amount": 320.50},
-        {"date": date(2026, 11, 14), "description": "New shoes", "category": "Shopping", "amount": 1500.00},
-        {"date": date(2026, 11, 11), "description": "Streaming subscription", "category": "Entertainment", "amount": 899.00},
-        {"date": date(2026, 11, 8), "description": "Pharmacy", "category": "Health", "amount": 380.00},
-        {"date": date(2026, 11, 5), "description": "Monthly metro pass", "category": "Transport", "amount": 1200.00},
-        {"date": date(2026, 11, 3), "description": "Groceries", "category": "Food", "amount": 450.00},
-        {"date": date(2026, 11, 1), "description": "Electricity bill", "category": "Bills", "amount": 2500.00},
-    ]
-    categories = [
-        {"name": "Bills", "amount": 2500.00, "percent": 32},
-        {"name": "Shopping", "amount": 1500.00, "percent": 19},
-        {"name": "Transport", "amount": 1200.00, "percent": 15},
-        {"name": "Entertainment", "amount": 899.00, "percent": 11},
-        {"name": "Food", "amount": 770.50, "percent": 10},
-        {"name": "Other", "amount": 600.00, "percent": 8},
-        {"name": "Health", "amount": 380.00, "percent": 5},
-    ]
+    user_id = session["user_id"]
+    user = get_user_by_id(user_id)
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    # === BEGIN TRANSACTIONS ===
+    transactions = get_recent_transactions(user_id)
+    # === END TRANSACTIONS ===
+
+    # === BEGIN SUMMARY ===
+    stats = get_summary_stats(user_id)
+    # === END SUMMARY ===
+
+    # === BEGIN CATEGORIES ===
+    categories = get_category_breakdown(user_id)
+    # === END CATEGORIES ===
+
     return render_template(
         "profile.html",
         user=user,

@@ -3,7 +3,7 @@ import math
 import os
 from datetime import date, datetime
 
-from flask import Flask, flash, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import (
@@ -13,9 +13,11 @@ from database.db import (
     get_user_by_email,
     init_db,
     seed_db,
+    update_expense,
 )
 from database.queries import (
     get_category_breakdown,
+    get_expense_by_id,
     get_recent_transactions,
     get_summary_stats,
     get_user_by_id,
@@ -113,6 +115,20 @@ def _validate_expense_form(form):
         "expense_date": expense_date.isoformat(),
         "description": description or None,
     }, None
+
+
+def _render_edit_form(expense_id, form, error=None):
+    """Render the shared expense form in edit mode."""
+    return render_template(
+        "add_expense.html",
+        categories=EXPENSE_CATEGORIES,
+        form=form,
+        error=error,
+        form_action=url_for("edit_expense", id=expense_id),
+        page_title="Edit expense",
+        page_subtitle="Update this expense in ₹",
+        submit_label="Update expense",
+    )
 
 
 # ------------------------------------------------------------------ #
@@ -285,9 +301,33 @@ def privacy():
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+    expense = get_expense_by_id(id, user_id)
+    if expense is None:
+        abort(404)
+
+    if request.method == "GET":
+        return _render_edit_form(id, {
+            "amount": f"{expense['amount']:.2f}",
+            "category": expense["category"],
+            "date": expense["date"],
+            "description": expense["description"],
+        })
+
+    values, error = _validate_expense_form(request.form)
+    if error:
+        return _render_edit_form(id, request.form, error), 400
+
+    if not update_expense(id, user_id, **values):
+        abort(404)
+
+    flash("Expense updated.", "success")
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/delete")

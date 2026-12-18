@@ -59,7 +59,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
     try:
         rows = conn.execute(
             """
-            SELECT date, description, category, amount
+            SELECT id, date, description, category, amount
             FROM expenses
             WHERE user_id = ?
             """
@@ -75,6 +75,7 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
 
     return [
         {
+            "id": row["id"],
             "date": date.fromisoformat(row["date"]),
             "description": row["description"] or "",
             "category": row["category"],
@@ -82,6 +83,33 @@ def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
         }
         for row in rows
     ]
+
+
+def get_expense_by_id(expense_id, user_id):
+    """Return {id, amount, category, date, description} for the user's expense, or None."""
+    conn = get_db()
+    try:
+        row = conn.execute(
+            """
+            SELECT id, amount, category, date, description
+            FROM expenses
+            WHERE id = ? AND user_id = ?
+            """,
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        return None
+
+    return {
+        "id": row["id"],
+        "amount": float(row["amount"]),
+        "category": row["category"],
+        "date": row["date"],
+        "description": row["description"] or "",
+    }
 # === END TRANSACTIONS ===
 
 

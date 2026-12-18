@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Add expense — Spendly{% endblock %}
+{% block title %}{{ page_title | default('Add expense') }} — Spendly{% endblock %}
 
 {% block head %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/add_expense.css') }}">
@@ -12,8 +12,8 @@
     <div class="auth-container">
 
         <div class="auth-header">
-            <h1 class="auth-title">Add expense</h1>
-            <p class="auth-subtitle">Record a new expense in ₹</p>
+            <h1 class="auth-title">{{ page_title | default('Add expense') }}</h1>
+            <p class="auth-subtitle">{{ page_subtitle | default('Record a new expense in ₹') }}</p>
         </div>
 
         <div class="auth-card">
@@ -21,7 +21,7 @@
             <div class="auth-error" role="alert">{{ error }}</div>
             {% endif %}
 
-            <form method="POST" action="{{ url_for('add_expense') }}">
+            <form method="POST" action="{{ form_action | default(url_for('add_expense')) }}">
                 <div class="form-group">
                     <label for="amount">Amount (₹)</label>
                     <input type="number" id="amount" name="amount"
@@ -58,7 +58,7 @@
                 </div>
 
                 <div class="expense-actions">
-                    <button type="submit" class="btn-submit">Save expense</button>
+                    <button type="submit" class="btn-submit">{{ submit_label | default('Save expense') }}</button>
                     <a href="{{ url_for('profile') }}" class="btn-ghost">Cancel</a>
                 </div>
             </form>

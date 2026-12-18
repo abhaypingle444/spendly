@@ -71,7 +71,7 @@ def test_transactions_demo_user_newest_first(queries):
     txs = queries.get_recent_transactions(DEMO_ID)
     assert len(txs) == 8
     for t in txs:
-        assert set(t) == {"date", "description", "category", "amount"}
+        assert set(t) == {"id", "date", "description", "category", "amount"}
         assert isinstance(t["date"], date)
         assert isinstance(t["amount"], float)
     dates = [t["date"] for t in txs]

@@ -73,6 +73,7 @@
                             <th scope="col">Description</th>
                             <th scope="col">Category</th>
                             <th scope="col" class="profile-cell-amount">Amount</th>
+                            <th scope="col" class="profile-cell-actions"><span class="profile-visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -84,10 +85,11 @@
                             <td class="profile-cell-desc">{{ t.description }}</td>
                             <td class="profile-cell-cat"><span class="profile-tag">{{ t.category }}</span></td>
                             <td class="profile-cell-amount">{{ "₹{:,.2f}".format(t.amount) }}</td>
+                            <td class="profile-cell-actions"><a href="{{ url_for('edit_expense', id=t.id) }}" class="profile-edit" aria-label="Edit {{ t.description or t.category }} expense">Edit</a></td>
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="4" class="profile-empty">No expenses yet.</td>
+                            <td colspan="5" class="profile-empty">No expenses yet.</td>
                         </tr>
                         {% endfor %}
                     </tbody>

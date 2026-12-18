@@ -1,6 +1,8 @@
+import calendar
 import os
+from datetime import date, datetime
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
@@ -20,7 +22,49 @@ with app.app_context():
 
 
 # ------------------------------------------------------------------ #
-# Routes                                                              #
+# Date filter helpers                                                 #
+# ------------------------------------------------------------------ #
+
+def _parse_iso_date(value):
+    """Return a date for a YYYY-MM-DD string, or None if missing or malformed."""
+    try:
+        return datetime.strptime(value or "", "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _parse_date_range(args):
+    """Return (date_from, date_to, error). Dates are ISO strings, or both None for no filter."""
+    start = _parse_iso_date(args.get("date_from"))
+    end = _parse_iso_date(args.get("date_to"))
+    if start is None or end is None:
+        return None, None, None
+    if start > end:
+        return None, None, "Start date must be before end date."
+    return start.isoformat(), end.isoformat(), None
+
+
+def _shift_months(day, months):
+    """Return the same day `months` months earlier, clamped to that month's last day."""
+    years, month_index = divmod(day.month - 1 - months, 12)
+    year, month = day.year + years, month_index + 1
+    return date(year, month, min(day.day, calendar.monthrange(year, month)[1]))
+
+
+def _build_presets(today):
+    """Return the quick-select presets as [{label, date_from, date_to}]."""
+    month_start = today.replace(day=1)
+    month_end = today.replace(day=calendar.monthrange(today.year, today.month)[1])
+    return [
+        {"label": "This Month", "date_from": month_start.isoformat(), "date_to": month_end.isoformat()},
+        {"label": "Last 3 Months", "date_from": _shift_months(today, 3).isoformat(), "date_to": today.isoformat()},
+        {"label": "Last 6 Months", "date_from": _shift_months(today, 6).isoformat(), "date_to": today.isoformat()},
+        {"label": "All Time", "date_from": None, "date_to": None},
+    ]
+
+
+# ------------------------------------------------------------------ #
+# Routes                                                            #
 # ------------------------------------------------------------------ #
 
 @app.route("/")
@@ -105,17 +149,26 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
+    date_from, date_to, date_error = _parse_date_range(request.args)
+    if date_error:
+        flash(date_error, "error")
+
     # === BEGIN TRANSACTIONS ===
-    transactions = get_recent_transactions(user_id)
+    transactions = get_recent_transactions(user_id, date_from=date_from, date_to=date_to)
     # === END TRANSACTIONS ===
 
     # === BEGIN SUMMARY ===
-    stats = get_summary_stats(user_id)
+    stats = get_summary_stats(user_id, date_from=date_from, date_to=date_to)
     # === END SUMMARY ===
 
     # === BEGIN CATEGORIES ===
-    categories = get_category_breakdown(user_id)
+    categories = get_category_breakdown(user_id, date_from=date_from, date_to=date_to)
     # === END CATEGORIES ===
+
+    presets = _build_presets(date.today())
+    for preset in presets:
+        preset["active"] = (preset["date_from"], preset["date_to"]) == (date_from, date_to)
+    custom_active = date_from is not None and not any(p["active"] for p in presets)
 
     return render_template(
         "profile.html",
@@ -123,6 +176,10 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        presets=presets,
+        date_from=date_from,
+        date_to=date_to,
+        custom_active=custom_active,
     )
 
 

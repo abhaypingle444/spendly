@@ -252,6 +252,106 @@
     border-radius: 999px;
 }
 
+/* Date filter -------------------------------------------------------- */
+
+.profile-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.profile-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.profile-preset {
+    padding: 0.45rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+
+.profile-preset:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.profile-preset-active,
+.profile-preset-active:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--paper-card);
+}
+
+.profile-preset:focus-visible,
+.profile-range-input:focus-visible,
+.profile-range-apply:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.profile-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    padding: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+}
+
+.profile-range-active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+}
+
+.profile-range-field {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.profile-range-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.profile-range-input {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--paper-card);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+}
+
+.profile-range-apply {
+    padding: 0.5rem 1.1rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.profile-range-apply:hover { background: var(--accent); }
+
 /* Responsive --------------------------------------------------------- */
 
 @media (max-width: 900px) {
@@ -269,6 +369,10 @@
     .profile-user { gap: 1rem; }
     .profile-avatar { width: 3.5rem; height: 3.5rem; font-size: 1.25rem; }
     .profile-name { font-size: 1.6rem; }
+
+    .profile-filter { padding: 1.25rem; }
+    .profile-range { width: 100%; }
+    .profile-range-field { flex: 1; min-width: 8rem; }
 
     .profile-table thead {
         position: absolute;

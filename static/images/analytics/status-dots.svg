@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="54.5" height="11.5" viewBox="0 0 54.5 11.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Three status dots" clip-path="url(#clip0_0_4)">
+<circle id="Status dot 1" cx="5.75" cy="5.75" r="5.75" fill="#52645F"/>
+<circle id="Status dot 2" cx="27.25" cy="5.75" r="5.75" fill="#34544B"/>
+<circle id="Status dot 3" cx="48.75" cy="5.75" r="5.75" fill="#52645F"/>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="54.5" height="11.5" fill="white"/>
+</clipPath>
+</defs>
+</svg>

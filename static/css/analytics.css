@@ -1,0 +1,150 @@
+/* ------------------------------------------------------------------ */
+/* Analytics — "Coming soon" page                                      */
+/* Figma: Advanced Analytics · Coming soon                             */
+/* ------------------------------------------------------------------ */
+
+.analytics-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 75px 2rem;
+    min-height: inherit;
+    background: linear-gradient(
+        147deg,
+        var(--analytics-page-bg-1) 0%,
+        var(--analytics-page-bg-2) 38%,
+        var(--analytics-page-bg-3) 67%,
+        var(--analytics-page-bg-4) 100%
+    );
+}
+
+.analytics-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 572px;
+    min-height: 537px;
+    padding: 44px 48px 49px;
+    border-radius: 25px;
+    overflow: hidden;
+    background:
+        radial-gradient(97px circle at 0% 100%, var(--analytics-glow-1) 0, var(--analytics-glow-1-mid) 42px, var(--analytics-glow-end) 97px),
+        radial-gradient(103px circle at 100% 0%, var(--analytics-glow-2) 0, var(--analytics-glow-2-mid) 43px, var(--analytics-glow-end) 103px),
+        var(--paper-card);
+    box-shadow:
+        0 2px 15px 0 var(--analytics-card-shadow-1),
+        0 21px 48px 0 var(--analytics-card-shadow-2);
+}
+
+/* Clock tile + badge */
+.analytics-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+    width: 100%;
+}
+
+.analytics-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 108px;
+    height: 108px;
+    border: 1.6px solid var(--analytics-tile-border);
+    border-radius: 19px;
+    background: linear-gradient(138deg, var(--analytics-tile-start) 0%, var(--analytics-tile-end) 95%);
+    box-shadow:
+        0 1px 5px 0 var(--analytics-tile-shadow-1),
+        0 9px 23px 0 var(--analytics-tile-shadow-2);
+}
+
+.analytics-tile-icon {
+    display: block;
+    width: 48px;
+    height: 48px;
+}
+
+.analytics-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 152px;
+    height: 43px;
+    border: 1.3px solid var(--analytics-badge-border);
+    border-radius: 24px;
+    background: linear-gradient(90deg, var(--analytics-badge-start), var(--analytics-badge-end));
+    box-shadow: 0 3px 7px 0 var(--analytics-badge-shadow);
+    color: var(--analytics-badge-text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Title + description */
+.analytics-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    text-align: center;
+}
+
+.analytics-title {
+    font-family: var(--font-display-serif);
+    font-size: 37px;
+    font-weight: 700;
+    line-height: 43px;
+    letter-spacing: -0.55px;
+    color: var(--analytics-title);
+}
+
+.analytics-description {
+    max-width: 360px;
+    font-family: var(--font-body);
+    font-size: 17.5px;
+    font-weight: 400;
+    line-height: 30px;
+    letter-spacing: 0.08px;
+    color: var(--analytics-body);
+}
+
+/* Dots + caption */
+.analytics-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding-top: 11px;
+    width: 100%;
+}
+
+.analytics-dots {
+    display: block;
+    width: 54.5px;
+    height: 11.5px;
+}
+
+.analytics-caption {
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.85px;
+    color: var(--analytics-caption);
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .analytics-page { padding: 2rem 1rem; }
+    .analytics-card { min-height: 0; padding: 2rem 1.5rem; }
+    .analytics-title { font-size: 30px; line-height: 36px; }
+    .analytics-description { font-size: 16px; line-height: 26px; }
+}

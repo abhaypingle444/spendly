@@ -106,6 +106,24 @@ def create_expense(user_id, amount, category, expense_date, description):
         conn.close()
 
 
+def update_expense(expense_id, user_id, amount, category, expense_date, description):
+    """Update the user's expense. Return True if a row was updated, False otherwise."""
+    conn = get_db()
+    try:
+        cursor = conn.execute(
+            """
+            UPDATE expenses
+            SET amount = ?, category = ?, date = ?, description = ?
+            WHERE id = ? AND user_id = ?
+            """,
+            (amount, category, expense_date, description, expense_id, user_id),
+        )
+        conn.commit()
+        return cursor.rowcount == 1
+    finally:
+        conn.close()
+
+
 def seed_db():
     """Insert a demo user and sample expenses, only if the users table is empty."""
     conn = get_db()

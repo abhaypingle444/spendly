@@ -186,7 +186,7 @@ def test_sample_figures_agree(app, client):
 def test_single_h1_and_table_headers(client):
     body = _profile_body(client)
     assert body.count("<h1") == 1
-    assert body.count('<th scope="col"') == 4
+    assert body.count('<th scope="col"') == 5
 
 
 # ------------------------------------------------------------------ #
@@ -237,7 +237,6 @@ def test_profile_css_progress_selectors_separate():
 @pytest.mark.parametrize(
     "path,text",
     [
-        ("/expenses/1/edit", "Edit expense — coming in Step 8"),
         ("/expenses/1/delete", "Delete expense — coming in Step 9"),
     ],
 )

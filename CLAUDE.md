@@ -5,7 +5,7 @@ Spendly is a lightweight personal expense tracker built with Flask and SQLite.
 spendly/
 ├── app.py              # All routes — single file, no blueprints
 ├── database/
-│   ├── db.py           # SQLite helpers: get_db(), init_db(), seed_db(), create_user(), get_user_by_email()
+│   ├── db.py           # SQLite helpers: get_db(), init_db(), seed_db(), create_user(), get_user_by_email(), create_expense(), update_expense()
 │   └── queries.py      # Read-only query helpers for pages (e.g. profile stats); no Flask imports
 ├── templates/
 │   ├── base.html       # Shared layout — all templates must extend this
@@ -70,7 +70,7 @@ GET /login	Implemented — renders login.html
 GET /logout	Implemented — clears session, redirects to landing
 GET /profile	Implemented — renders profile.html from live DB data (Steps 4–5)
 GET/POST /expenses/add	Implemented — add-expense form, saves to DB, redirects to profile (Step 7)
-GET /expenses/<id>/edit	Stub — Step 8
+GET/POST /expenses/<id>/edit	Implemented — edit-expense form (reuses add_expense.html), owner-only, redirects to profile (Step 8)
 GET /expenses/<id>/delete	Stub — Step 9
 Do not implement a stub route unless the active task explicitly targets that step.
 

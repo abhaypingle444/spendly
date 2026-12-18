@@ -237,7 +237,6 @@ def test_profile_css_progress_selectors_separate():
 @pytest.mark.parametrize(
     "path,text",
     [
-        ("/expenses/add", "Add expense — coming in Step 7"),
         ("/expenses/1/edit", "Edit expense — coming in Step 8"),
         ("/expenses/1/delete", "Delete expense — coming in Step 9"),
     ],

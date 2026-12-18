@@ -38,6 +38,11 @@
     gap: 1.5rem;
 }
 
+.profile-add {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
 .profile-avatar {
     flex-shrink: 0;
     width: 4.5rem;
@@ -366,7 +371,7 @@
     .profile-stats,
     .profile-columns { gap: 1rem; }
 
-    .profile-user { gap: 1rem; }
+    .profile-user { gap: 1rem; flex-wrap: wrap; }
     .profile-avatar { width: 3.5rem; height: 3.5rem; font-size: 1.25rem; }
     .profile-name { font-size: 1.6rem; }
 

@@ -18,6 +18,7 @@
                 <p class="profile-email">{{ user.email }}</p>
                 <p class="profile-since">Member since {{ user.member_since }}</p>
             </div>
+            <a href="{{ url_for('add_expense') }}" class="btn-primary profile-add">Add expense</a>
         </div>
 
         <section class="profile-card profile-filter" aria-labelledby="profile-filter-title">

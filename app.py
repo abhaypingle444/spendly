@@ -1,11 +1,19 @@
 import calendar
+import math
 import os
 from datetime import date, datetime
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
+from database.db import (
+    create_expense,
+    create_user,
+    get_db,
+    get_user_by_email,
+    init_db,
+    seed_db,
+)
 from database.queries import (
     get_category_breakdown,
     get_recent_transactions,
@@ -61,6 +69,50 @@ def _build_presets(today):
         {"label": "Last 6 Months", "date_from": _shift_months(today, 6).isoformat(), "date_to": today.isoformat()},
         {"label": "All Time", "date_from": None, "date_to": None},
     ]
+
+
+# ------------------------------------------------------------------ #
+# Expense form helpers                                                #
+# ------------------------------------------------------------------ #
+
+EXPENSE_CATEGORIES = ("Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other")
+MAX_EXPENSE_AMOUNT = 10_000_000
+MAX_DESCRIPTION_LENGTH = 200
+
+
+def _validate_expense_form(form):
+    """Return (values, error). values holds DB-ready fields; error is a message or None."""
+    amount_raw = form.get("amount", "").strip()
+    category = form.get("category", "").strip()
+    description = form.get("description", "").strip()
+
+    if not amount_raw:
+        return None, "Please enter an amount."
+    try:
+        amount = float(amount_raw)
+    except ValueError:
+        return None, "Amount must be a number."
+    if not math.isfinite(amount):
+        return None, "Amount must be a number."
+    amount = round(amount, 2)
+    if amount <= 0:
+        return None, "Amount must be greater than zero."
+    if amount > MAX_EXPENSE_AMOUNT:
+        return None, "Amount is too large."
+    if category not in EXPENSE_CATEGORIES:
+        return None, "Please choose a valid category."
+    expense_date = _parse_iso_date(form.get("date", "").strip())
+    if expense_date is None:
+        return None, "Please enter a valid date."
+    if len(description) > MAX_DESCRIPTION_LENGTH:
+        return None, f"Description must be {MAX_DESCRIPTION_LENGTH} characters or fewer."
+
+    return {
+        "amount": amount,
+        "category": category,
+        "expense_date": expense_date.isoformat(),
+        "description": description or None,
+    }, None
 
 
 # ------------------------------------------------------------------ #
@@ -190,6 +242,35 @@ def analytics():
     return render_template("analytics.html")
 
 
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        return render_template(
+            "add_expense.html",
+            categories=EXPENSE_CATEGORIES,
+            form={"date": date.today().isoformat()},
+        )
+
+    values, error = _validate_expense_form(request.form)
+    if error:
+        return render_template(
+            "add_expense.html",
+            categories=EXPENSE_CATEGORIES,
+            form=request.form,
+            error=error,
+        ), 400
+
+    if create_expense(session["user_id"], **values) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    flash("Expense added.", "success")
+    return redirect(url_for("profile"))
+
+
 @app.route("/terms")
 def terms():
     return render_template("terms.html")
@@ -203,11 +284,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
-
 
 @app.route("/expenses/<int:id>/edit")
 def edit_expense(id):

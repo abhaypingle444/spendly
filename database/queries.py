@@ -14,6 +14,16 @@ def _make_initials(name):
     return (words[0][0] + words[-1][0]).upper()
 
 
+_DATE_RANGE_SQL = " AND date BETWEEN ? AND ?"
+
+
+def _date_filter(date_from=None, date_to=None):
+    """Return (sql_fragment, params) for an inclusive date range; filter only when both bounds are set."""
+    if date_from and date_to:
+        return _DATE_RANGE_SQL, (date_from, date_to)
+    return "", ()
+
+
 def get_user_by_id(user_id):
     """Return name, email, member_since ("Month YYYY") and initials, or None."""
     conn = get_db()
@@ -42,8 +52,9 @@ def get_user_by_id(user_id):
 
 
 # === BEGIN TRANSACTIONS ===
-def get_recent_transactions(user_id, limit=10):
-    """Return the user's most recent expenses, newest first."""
+def get_recent_transactions(user_id, limit=10, date_from=None, date_to=None):
+    """Return the user's most recent expenses, newest first, optionally within a date range."""
+    date_sql, date_params = _date_filter(date_from, date_to)
     conn = get_db()
     try:
         rows = conn.execute(
@@ -51,10 +62,13 @@ def get_recent_transactions(user_id, limit=10):
             SELECT date, description, category, amount
             FROM expenses
             WHERE user_id = ?
+            """
+            + date_sql
+            + """
             ORDER BY date DESC, id DESC
             LIMIT ?
             """,
-            (user_id, limit),
+            (user_id, *date_params, limit),
         ).fetchall()
     finally:
         conn.close()
@@ -72,8 +86,10 @@ def get_recent_transactions(user_id, limit=10):
 
 
 # === BEGIN SUMMARY ===
-def get_summary_stats(user_id):
+def get_summary_stats(user_id, date_from=None, date_to=None):
     """Return total_spent (float), transaction_count (int) and top_category (str)."""
+    date_sql, date_params = _date_filter(date_from, date_to)
+    params = (user_id, *date_params)
     conn = get_db()
     try:
         totals = conn.execute(
@@ -81,19 +97,23 @@ def get_summary_stats(user_id):
             SELECT COALESCE(SUM(amount), 0) AS total, COUNT(*) AS cnt
             FROM expenses
             WHERE user_id = ?
-            """,
-            (user_id,),
+            """
+            + date_sql,
+            params,
         ).fetchone()
         top = conn.execute(
             """
             SELECT category
             FROM expenses
             WHERE user_id = ?
+            """
+            + date_sql
+            + """
             GROUP BY category
             ORDER BY SUM(amount) DESC, category ASC
             LIMIT 1
             """,
-            (user_id,),
+            params,
         ).fetchone()
     finally:
         conn.close()
@@ -107,8 +127,9 @@ def get_summary_stats(user_id):
 
 
 # === BEGIN CATEGORIES ===
-def get_category_breakdown(user_id):
+def get_category_breakdown(user_id, date_from=None, date_to=None):
     """Return [{name, amount, pct}] per category, largest first; pcts sum to 100."""
+    date_sql, date_params = _date_filter(date_from, date_to)
     conn = get_db()
     try:
         rows = conn.execute(
@@ -116,10 +137,13 @@ def get_category_breakdown(user_id):
             SELECT category AS name, SUM(amount) AS amount
             FROM expenses
             WHERE user_id = ?
+            """
+            + date_sql
+            + """
             GROUP BY category
             ORDER BY SUM(amount) DESC, category ASC
             """,
-            (user_id,),
+            (user_id, *date_params),
         ).fetchall()
     finally:
         conn.close()

@@ -20,6 +20,29 @@
             </div>
         </div>
 
+        <section class="profile-card profile-filter" aria-labelledby="profile-filter-title">
+            <h2 id="profile-filter-title" class="profile-visually-hidden">Filter by date</h2>
+            <nav class="profile-presets" aria-label="Date range presets">
+                {% for p in presets %}
+                <a href="{% if p.date_from %}{{ url_for('profile', date_from=p.date_from, date_to=p.date_to) }}{% else %}{{ url_for('profile') }}{% endif %}"
+                   class="profile-preset{% if p.active %} profile-preset-active{% endif %}"
+                   {% if p.active %}aria-current="true"{% endif %}>{{ p.label }}</a>
+                {% endfor %}
+            </nav>
+            <form class="profile-range{% if custom_active %} profile-range-active{% endif %}"
+                  method="get" action="{{ url_for('profile') }}">
+                <label class="profile-range-field">
+                    <span class="profile-range-label">From</span>
+                    <input type="date" name="date_from" class="profile-range-input" value="{{ date_from or '' }}" required>
+                </label>
+                <label class="profile-range-field">
+                    <span class="profile-range-label">To</span>
+                    <input type="date" name="date_to" class="profile-range-input" value="{{ date_to or '' }}" required>
+                </label>
+                <button type="submit" class="profile-range-apply">Apply</button>
+            </form>
+        </section>
+
         <section class="profile-overview" aria-labelledby="profile-overview-title">
             <h2 id="profile-overview-title" class="profile-visually-hidden">Overview</h2>
             <dl class="profile-stats">

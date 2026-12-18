@@ -279,8 +279,3 @@ class TestUnchangedPages:
         assert "Save expense" in body
         assert 'action="/expenses/add"' in body
         assert "Update expense" not in body
-
-    def test_delete_still_stub(self, client, tmp_db):
-        eid = _demo_expense(tmp_db)["id"]
-        response = client.get(f"/expenses/{eid}/delete")
-        assert "Delete expense — coming in Step 9" in response.get_data(as_text=True)

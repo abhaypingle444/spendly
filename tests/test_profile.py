@@ -233,14 +233,3 @@ def test_profile_css_progress_selectors_separate():
     for selectors in re.findall(r"([^{}]+)\{", css):
         assert not ("-webkit-progress" in selectors and "-moz-progress" in selectors)
 
-
-@pytest.mark.parametrize(
-    "path,text",
-    [
-        ("/expenses/1/delete", "Delete expense — coming in Step 9"),
-    ],
-)
-def test_expense_stubs_unchanged(client, path, text):
-    response = client.get(path)
-    assert response.status_code == 200
-    assert response.get_data(as_text=True) == text

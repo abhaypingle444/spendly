@@ -9,6 +9,7 @@ from werkzeug.security import check_password_hash
 from database.db import (
     create_expense,
     create_user,
+    delete_expense as remove_expense,
     get_db,
     get_user_by_email,
     init_db,
@@ -330,9 +331,16 @@ def edit_expense(id):
     return redirect(url_for("profile"))
 
 
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["POST"])
 def delete_expense(id):
-    return "Delete expense — coming in Step 9"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if not remove_expense(id, session["user_id"]):
+        abort(404)
+
+    flash("Expense deleted.", "success")
+    return redirect(url_for("profile"))
 
 
 if __name__ == "__main__":

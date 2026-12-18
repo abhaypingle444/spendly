@@ -69,7 +69,7 @@ GET /register	Implemented — renders register.html
 GET /login	Implemented — renders login.html
 GET /logout	Implemented — clears session, redirects to landing
 GET /profile	Implemented — renders profile.html from live DB data (Steps 4–5)
-GET /expenses/add	Stub — Step 7
+GET/POST /expenses/add	Implemented — add-expense form, saves to DB, redirects to profile (Step 7)
 GET /expenses/<id>/edit	Stub — Step 8
 GET /expenses/<id>/delete	Stub — Step 9
 Do not implement a stub route unless the active task explicitly targets that step.
